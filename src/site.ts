@@ -17,3 +17,24 @@ if (themeToggle) {
     themeToggle.setAttribute('aria-pressed', String(next === 'dark'));
   });
 }
+
+// Copy the citation shown in the same <details>.
+for (const button of document.querySelectorAll<HTMLButtonElement>('.copy')) {
+  const label = button.textContent;
+  button.hidden = false;
+  button.addEventListener('click', async () => {
+    const text = button.closest('details')?.querySelector('.cite-text')?.textContent ?? '';
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      return; // clipboard blocked: the citation text is still there to select
+    }
+    button.textContent = button.dataset.copied ?? label;
+    setTimeout(() => { button.textContent = label; }, 2000);
+  });
+}
+
+// Keep the reader's place when switching language: /#teaching → /es/#teaching.
+document.querySelector<HTMLAnchorElement>('.lang-switch')?.addEventListener('click', event => {
+  (event.currentTarget as HTMLAnchorElement).hash = location.hash;
+});

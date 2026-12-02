@@ -1,575 +1,283 @@
-/* ── Design tokens ────────────────────────────── */
+/* `hidden` must beat every display rule below (filter, copy button). */
+[hidden] { display: none !important; }
+
+/* ── Tokens ── light-dark() follows the OS until the toggle sets data-theme. */
 :root {
-  --color-primary:  #1b3a6b;
-  --color-text:     #1a1a2e;
-  --color-bg:       #ffffff;
-  --color-muted:    #666666;
-  --color-muted-2:  #767676;
-  --color-border:   #e0e8f4;
-  --color-surface:  #f8faff;
-  --color-surface-2: #f0f4f8;
+  color-scheme: light dark;
+  --accent: light-dark(#1b3a6b, #89b4e8);
+  --text: light-dark(#1a1a2e, #dde3ed);
+  --bg: light-dark(#ffffff, #1e2a3a);
+  --muted: light-dark(#666666, #8a9ab0);
+  --border: light-dark(#e0e8f4, #2a3f55);
+  --surface: light-dark(#f8faff, #253447);
+  --serif: Charter, 'Bitstream Charter', 'Sitka Text', Cambria, serif;
+  --sans: system-ui, sans-serif;
 }
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
 
-/* Dark mode — soft dark (navy-slate) */
-[data-theme="dark"] {
-  --color-primary:   #89b4e8;
-  --color-text:      #dde3ed;
-  --color-bg:        #1e2a3a;
-  --color-muted:     #8a9ab0;
-  --color-muted-2:   #8a9ab0;
-  --color-border:    #2a3f55;
-  --color-surface:   #253447;
-  --color-surface-2: #2c3d52;
-}
+/* ── Base ── */
+*, *::before, *::after { box-sizing: border-box; }
 
-/* ── Reset & Base ─────────────────────────────── */
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-html {
-  scroll-behavior: smooth;
-  font-size: 18px;
-}
+html { background: var(--bg); }
 
 body {
-  font-family: 'Montserrat', sans-serif;
-  line-height: 1.75;
-  color: var(--color-text);
-  background: var(--color-bg);
-  max-width: clamp(700px, 100vw, 1340px);
+  max-width: 42rem;
   margin: 0 auto;
-  padding: 0 1.5rem 4rem;
-}
-
-/* ── Navigation ───────────────────────────────── */
-nav {
-  position: sticky;
-  top: 0;
-  background: var(--color-bg);
-  z-index: 100;
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  padding: 1.25rem 0 0.6rem;
-  font-family: 'Montserrat', sans-serif;
-  font-size: 1.25rem;
-  border-bottom: 3px solid var(--color-primary);
-}
-
-.nav-home {
-  font-family: 'Montserrat', sans-serif;
-  font-size: 1.25rem;
-  font-weight: 600;
-  color: var(--color-primary);
-  text-decoration: none;
-}
-
-.nav-links a {
-  margin-left: 1.5rem;
-  color: var(--color-primary);
-  text-decoration: none;
-}
-
-.nav-links a:hover,
-.nav-home:hover {
-  text-decoration: underline;
-}
-
-/* ── Sections (single-page layout) ───────────── */
-main > section {
-  padding-top: 3rem;
-  padding-bottom: 2rem;
-  scroll-margin-top: 4rem;
-}
-
-/* Separators between sections */
-main > section ~ section {
-  border-top: 1px solid var(--color-border);
-}
-
-/* ── Section two-column layout ────────────────── */
-.section-grid {
-  display: flex;
-  gap: 2rem;
-  align-items: flex-start;
-}
-
-.section-title {
-  flex: 0 0 160px;
-  padding-top: 0.25rem;
-}
-
-.section-title h2 {
-  border-left: none;
-  padding-left: 0;
-  margin: 0;
-  font-size: 1.1rem;
-  color: var(--color-primary);
-}
-
-.section-body {
-  flex: 1;
-  min-width: 0;
-}
-
-/* ── Links ────────────────────────────────────── */
-a { color: var(--color-primary); }
-a:hover { text-decoration: underline; }
-
-/* ── Headings ─────────────────────────────────── */
-h1 { font-family: 'Montserrat', sans-serif; font-size: 1.5rem; font-weight: 700; margin-bottom: 1.25rem; }
-h2 {
-  font-family: 'Montserrat', sans-serif;
-  font-size: 1.25rem;
-  font-weight: 700;
-  margin: 2.5rem 0 0.75rem;
-  border-left: 3px solid var(--color-primary);
-  padding-left: 0.65rem;
-}
-h3 { font-family: 'Montserrat', sans-serif; font-size: 1rem; font-weight: 600; margin: 1.75rem 0 0.5rem; }
-
-/* ── Body copy ────────────────────────────────── */
-p { margin-bottom: 1rem; }
-
-ul, ol {
-  margin: 0.5rem 0 1rem 1.5rem;
-}
-
-li { margin-bottom: 0.35rem; }
-
-/* ── About: two-column layout ─────────────────── */
-.about-grid {
-  display: flex;
-  gap: 2rem;
-  align-items: flex-start;
-}
-
-.about-left {
-  flex: 0 0 230px;
-  text-align: center;
-  margin-top: 0.75rem;
-}
-
-.about-right {
-  flex: 1;
-  min-width: 0;
-}
-
-/* ── Profile image ─────────────────────────────── */
-.profile-img {
-  display: block;
-  width: 150px;
-  margin: 0 auto 1rem;
-  border-radius: 50%;
-  border: 3px solid var(--color-primary);
-  padding: 3px;
-}
-
-/* ── Portrait title (left column) ─────────────── */
-.portrait-title h2 {
-  font-family: 'Montserrat', sans-serif;
-  font-size: 1rem;
-  font-weight: 700;
-  color: var(--color-text);
-  margin: 0 0 0.25rem;
-  border-left: none;
-  padding-left: 0;
-}
-
-.about-role {
-  font-size: 0.88rem;
-  color: var(--color-muted);
-  margin: 0 0 0.2rem;
-}
-
-.about-inst {
-  font-size: 0.85rem;
-  color: var(--color-primary);
-  line-height: 1.45;
-  margin: 0 0 1rem;
-}
-
-/* ── Social links (left column) ───────────────── */
-.social-links {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 0.6rem;
-  margin: 0.5rem 0;
-  font-size: 1.2rem;
-}
-
-.social-links a {
-  color: var(--color-primary);
-  text-decoration: none;
-  transition: opacity 0.15s;
-}
-
-.social-links a:hover {
-  opacity: 0.65;
-  text-decoration: none;
-}
-
-/* ── Book a meeting button ────────────────────── */
-.book-meeting {
-  margin-top: 0.75rem;
-  text-align: center;
-}
-
-.book-meeting-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.3rem 0.9rem;
-  border: 1.5px solid var(--color-primary);
-  border-radius: 20px;
-  font-size: 0.8rem;
-  color: var(--color-primary);
-  text-decoration: none;
-  transition: background 0.18s, color 0.18s;
-}
-
-.book-meeting-btn:hover {
-  background: var(--color-primary);
-  color: var(--color-bg);
-  text-decoration: none;
-}
-
-/* ── Education icon list ───────────────────────── */
-.edu-list {
-  list-style: none;
-  margin: 0.5rem 0 0;
-  padding: 0;
-}
-
-.edu-list li {
-  display: flex;
-  gap: 0.75rem;
-  align-items: flex-start;
-  margin-bottom: 1rem;
-}
-
-.edu-list .fa-graduation-cap {
-  flex-shrink: 0;
-  margin-top: 0.2rem;
-  color: var(--color-primary);
-  font-size: 1.05rem;
-}
-
-.edu-text {
-  display: inline-flex;
-  flex-direction: column;
-}
-
-.edu-degree {
-  font-weight: 600;
-  font-size: 0.95rem;
-  color: var(--color-text);
-  line-height: 1.4;
-}
-
-.edu-inst {
-  font-size: 0.85rem;
-  color: var(--color-muted-2);
-  margin-top: 0.1rem;
-}
-
-/* ── About: Interests / Education sub-columns ── */
-.about-sub-grid {
-  display: flex;
-  gap: 1.5rem;
-  margin-top: 1.75rem;
-}
-
-.about-sub-col {
-  flex: 1;
-  min-width: 0;
-}
-
-/* ── Teaching definition list ─────────────────── */
-dl.teaching-list {
-  display: grid;
-  grid-template-columns: max-content 1fr;
-  column-gap: 2rem;
-  row-gap: 0.5rem;
-  margin: 0.5rem 0 1.5rem;
-}
-
-dl.teaching-list dt {
-  font-weight: 600;
-  font-size: 0.95rem;
-  color: var(--color-text);
-}
-
-dl.teaching-list dd {
-  margin: 0;
-  font-size: 0.9rem;
-  color: var(--color-muted);
-}
-
-/* ── Slide language badge ─────────────────────── */
-.slide-lang {
-  display: inline-block;
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.03em;
-  padding: 0.05rem 0.35rem;
-  border-radius: 3px;
-  vertical-align: middle;
-  line-height: 1.7;
-  margin-left: 0.3rem;
-  background: var(--color-border);
-  color: var(--color-primary);
-}
-
-.section-body ol li,
-.section-body ul li {
-  font-size: 0.95rem;
-}
-
-/* ── Publications: see-all link ───────────────── */
-.pub-see-all {
-  margin-top: 1.25rem;
-  font-family: 'Montserrat', sans-serif;
-  font-size: 0.9rem;
-}
-
-/* ── Publications (research page) ────────────── */
-#refs { margin-top: 1rem; }
-
-.csl-entry {
-  margin-bottom: 1.25rem;
-  padding-left: 1.5rem;
-  text-indent: -1.5rem;
+  padding: 0 1.25rem 3rem;
+  font-family: var(--serif);
+  font-size: 1.125rem;
   line-height: 1.6;
-  font-size: 0.95rem;
-  border-left: 3px solid transparent;
-  transition: border-color 0.15s;
-}
-.csl-entry:hover {
-  border-left-color: var(--color-primary);
+  color: var(--text);
+  background: var(--bg);
 }
 
-/* ── Tables (teaching page) ──────────────────── */
-table {
-  width: 100%;
-  border-collapse: collapse;
-  margin: 1rem 0 2rem;
-  font-size: 0.9rem;
-  font-family: 'Montserrat', sans-serif;
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
 }
 
-th {
-  text-align: left;
-  padding: 0.4rem 0.75rem;
-  border-bottom: 2px solid var(--color-primary);
-  font-weight: 600;
+img { max-width: 100%; height: auto; }
+
+a {
+  color: var(--accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+}
+a:hover { text-decoration-color: currentColor; }
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 2px;
 }
 
-td {
-  padding: 0.4rem 0.75rem;
-  border-bottom: 1px solid #e0e0e0;
-}
-
-/* ── CV iframe ────────────────────────────────── */
-.cv-frame {
-  width: 100%;
-  height: 80vh;
-  border: 1px solid #ddd;
-  margin-top: 1rem;
-}
-
-/* ── Footer ───────────────────────────────────── */
-footer {
-  margin: 4rem -1.5rem 0;
-  padding: 1rem 1.5rem;
-  border-top: 3px solid var(--color-primary);
-  background: var(--color-surface-2);
-  font-size: 0.85rem;
-  color: var(--color-muted);
-  font-family: 'Montserrat', sans-serif;
-}
-
-footer a { color: var(--color-muted); }
-
-/* ── Dark mode toggle button ──────────────────── */
-.theme-toggle-btn {
-  margin-left: 0.75rem;
-  padding: 0;
-  border: none;
-  background: transparent;
-  color: var(--color-primary);
-  font-size: 1.05rem;
-  line-height: 1;
-  cursor: pointer;
-  transition: opacity 0.18s;
-  vertical-align: middle;
-}
-.theme-toggle-btn:hover { opacity: 0.6; }
-.theme-toggle-btn:focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 3px;
-  border-radius: 3px;
-}
-
-/* ── Hero name & credentials ──────────────────── */
-.about-name {
-  font-family: 'Montserrat', sans-serif;
-  font-size: 1.15rem;
-  font-weight: 700;
-  color: var(--color-text);
-  line-height: 1.15;
-  margin: 0 0 0.3rem;
-}
-.about-name .name-credentials {
-  color: var(--color-primary);
-}
-
-/* ── Hero tagline ─────────────────────────────── */
-.about-tagline {
-  font-size: 0.88rem;
-  font-weight: 600;
-  color: var(--color-primary);
-  margin: 0 0 0.15rem;
-  line-height: 1.4;
-}
-
-/* ── Hero affiliation ─────────────────────────── */
-.about-affil {
-  font-size: 0.82rem;
-  color: var(--color-muted);
-  margin: 0 0 0.75rem;
-  line-height: 1.45;
-}
-
-/* ── Research identity sentence ───────────────── */
-.about-bio-lead {
-  font-size: 0.92rem;
-  color: var(--color-text);
-  line-height: 1.65;
-  border-left: 3px solid var(--color-primary);
-  padding: 0.45rem 0.6rem 0.45rem 0.75rem;
-  background: var(--color-surface);
-  border-radius: 0 4px 4px 0;
+h1 {
   margin: 0;
-}
-
-/* ── Section label (small-caps uppercase) ─────── */
-.section-label {
-  font-family: 'Montserrat', sans-serif;
-  font-size: 0.65rem;
+  font-size: 2.25rem;
+  line-height: 1.15;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
-  color: var(--color-primary);
-  margin-bottom: 0.75rem;
+  letter-spacing: -0.01em;
 }
 
-/* ── Generic site section spacing ────────────── */
-.site-section {
-  padding-top: 2.25rem;
-  padding-bottom: 1.75rem;
-  border-top: 1px solid var(--color-border);
+/* Section labels: small caps, not all caps, so they read as quiet headings. */
+h2 {
+  margin: 3rem 0 0.75rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--border);
+  font-family: var(--sans);
+  font-size: 0.95rem;
+  font-weight: 600;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+  scroll-margin-top: 1rem;
 }
 
-/* ── Interests + Education side-by-side row ──── */
-.interests-edu-row {
+h3 {
+  margin: 1.5rem 0 0.25rem;
+  font-size: 1.05rem;
+  font-style: italic;
+  font-weight: 400;
+}
+
+section { scroll-margin-top: 1rem; }
+
+/* ── Nav ── */
+.site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+  padding: 1.25rem 0;
+  font-family: var(--sans);
+  font-size: 0.95rem;
+}
+.nav-home {
+  font-weight: 600;
+  color: var(--text);
+  text-decoration: none;
+}
+.nav-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1.1rem;
+}
+.nav-links a { color: var(--muted); text-decoration: none; }
+.nav-links a:hover, .nav-home:hover { color: var(--accent); }
+.lang-switch { font-weight: 600; letter-spacing: 0.04em; }
+.theme-toggle {
+  display: inline-flex;
+  padding: 0.2rem;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+.theme-toggle:hover { color: var(--accent); }
+
+/* ── Intro ── the one bold moment: the name, set large beside the portrait. */
+.intro {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 2rem;
+  align-items: start;
+  margin-top: 2rem;
+}
+.intro > * { grid-column: 1; }
+.portrait {
+  grid-column: 2;
+  grid-row: 1 / span 4;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.credentials {
+  font-size: 0.5em;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.affiliation { margin: 0.4rem 0 0; }
+.links {
+  margin: 0.75rem 0 0;
+  font-family: var(--sans);
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.bio { margin: 1.25rem 0 0; }
+
+/* ── Education & interests ── */
+.edu-interests {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 2rem;
-  margin-top: 1.5rem;
-  border-top: 1px solid var(--color-border);
-  padding-top: 1.5rem;
+  gap: 0 2rem;
+}
+.edu-interests ul { margin: 0; padding-left: 1.1rem; }
+.edu-interests li { margin-bottom: 0.35rem; }
+.edu-interests li::marker { color: var(--muted); }
+#education ul { padding-left: 0; list-style: none; }
+#education li { margin-bottom: 0.6rem; line-height: 1.45; }
+
+/* ── Teaching rows: year in a left gutter ── */
+.rows { margin: 0; padding: 0; list-style: none; }
+.rows li {
+  display: grid;
+  grid-template-columns: 5rem 1fr;
+  gap: 1rem;
+  padding: 0.6rem 0;
+}
+.rows li + li { border-top: 1px solid var(--border); }
+.rows p { margin: 0; }
+.when {
+  padding-top: 0.2rem;
+  font-family: var(--sans);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.row-meta { font-size: 0.95rem; color: var(--muted); }
+.tag {
+  margin-left: 0.2rem;
+  padding: 0 0.3rem;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  font-family: var(--sans);
+  font-size: 0.7rem;
+  vertical-align: 0.1em;
 }
 
-/* ── Post list (title + date rows) ───────────── */
-.post-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-.post-list li {
+/* ── Publications ── */
+.pub-list { margin: 0; padding: 0; list-style: none; }
+.pub { padding: 0.9rem 0; }
+.pub + .pub { border-top: 1px solid var(--border); }
+.pub p { margin: 0; }
+.pub-title { font-weight: 700; line-height: 1.35; }
+.pub-authors { margin-top: 0.2rem; font-size: 0.95rem; }
+.pub-venue { font-size: 0.95rem; color: var(--muted); }
+.pub-links {
   display: flex;
-  justify-content: space-between;
+  flex-wrap: wrap;
   align-items: baseline;
-  padding: 0.4rem 0;
-  border-bottom: 1px solid var(--color-surface-2);
-  margin-bottom: 0;
+  gap: 0.25rem 1rem;
+  margin-top: 0.4rem;
+  font-family: var(--sans);
+  font-size: 0.82rem;
 }
-.post-list li:last-child { border-bottom: none; }
-.post-list .post-title {
-  font-size: 0.92rem;
-  color: var(--color-primary);
-  text-decoration: none;
-}
-.post-list .post-title:hover { text-decoration: underline; }
-.post-list .post-date {
-  font-size: 0.8rem;
-  color: var(--color-muted-2);
-  white-space: nowrap;
-  margin-left: 1rem;
-  flex-shrink: 0;
-}
-
-/* ── Post category badge ──────────────────────── */
-.post-cat {
-  display: inline-block;
-  font-size: 0.62rem;
-  font-weight: 700;
-  letter-spacing: 0.03em;
-  padding: 0.05rem 0.4rem;
-  border-radius: 3px;
-  vertical-align: middle;
-  line-height: 1.7;
-  margin-right: 0.4rem;
-  background: var(--color-border);
-  color: var(--color-primary);
-}
-
-/* ── Mobile ───────────────────────────────────── */
-@media (max-width: 600px) {
-  nav {
-    flex-direction: column;
-    gap: 0.75rem;
-    padding-bottom: 2rem;
-  }
-
-  .nav-links a:first-child { margin-left: 0; }
-
-  .about-grid,
-  .about-sub-grid,
-  .section-grid {
-    flex-direction: column;
-  }
-
-  .interests-edu-row {
-    grid-template-columns: 1fr;
-  }
-
-  .about-left,
-  .section-title {
-    flex: none;
-    width: 100%;
-  }
-}
-
-/* ── Language globe toggle ───────────────────── */
-.lang-globe-btn {
-  margin-left: 1.5rem;
-  padding: 0;
-  border: none;
-  background: transparent;
-  color: var(--color-primary);
-  font-size: 1.15rem;
-  line-height: 1;
+/* An opened Abstract or Cite drops below the row and takes the full width. */
+.pub-links details[open] { flex-basis: 100%; order: 1; }
+.pub-links summary {
+  display: inline;
+  color: var(--accent);
   cursor: pointer;
-  transition: opacity 0.18s;
-  vertical-align: middle;
+  list-style: none;
 }
-.lang-globe-btn:hover {
-  opacity: 0.6;
+.pub-links summary::-webkit-details-marker { display: none; }
+.pub-links summary::after { content: " +"; }
+.pub-links details[open] > summary::after { content: " −"; }
+.pub-links details > p {
+  margin: 0.5rem 0 0;
+  font-family: var(--serif);
+  font-size: 0.95rem;
+  line-height: 1.55;
 }
-.lang-globe-btn:focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 3px;
-  border-radius: 3px;
+.cite-text {
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--surface);
+  user-select: all;
+}
+.copy, .pub-filter button {
+  font: inherit;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg);
+  color: var(--accent);
+  cursor: pointer;
+}
+.copy { margin-top: 0.4rem; padding: 0.15rem 0.6rem; }
+.see-all { margin: 1rem 0 0; font-family: var(--sans); font-size: 0.9rem; }
+
+/* Publications page */
+main > h1 { margin-top: 2rem; }
+.pub-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+  font-family: var(--sans);
+  font-size: 0.85rem;
+}
+.pub-filter button { padding: 0.2rem 0.75rem; border-radius: 999px; color: var(--text); }
+.pub-filter button[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--bg);
+}
+.year-group h2 { font-variant-numeric: oldstyle-nums; }
+
+/* ── Footer ── */
+.site-footer {
+  margin-top: 4rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+  font-family: var(--sans);
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.site-footer p { margin: 0; }
+.site-footer a { color: inherit; }
+
+/* ── Phones ── */
+@media (max-width: 600px) {
+  body { font-size: 1.0625rem; }
+  h1 { font-size: 1.6rem; } /* keeps "Darwin Del Castillo, MD, MPH" on one line down to 360px */
+  .intro { grid-template-columns: 1fr; }
+  .portrait { grid-column: 1; grid-row: auto; width: 96px; height: 96px; margin-bottom: 1rem; }
+  .edu-interests { grid-template-columns: 1fr; }
+  .rows li { grid-template-columns: 3.75rem 1fr; gap: 0.75rem; }
 }

@@ -142,3 +142,8 @@ test('year-only dates sort after full dates in the same year', () => {
   assert.equal(html.match(/<h2>2027<\/h2>/g)?.length, 1);
   assert.ok(html.indexOf('ref-B2027') < html.indexOf('ref-A2027'));
 });
+
+test('venue line skips the year when the venue name already ends with it', () => {
+  const html = renderEntry(byKey('Del-Castillo2026-jq'), en);
+  assert.ok(html.includes('<p class="pub-venue">70th Society for Social Medicine &amp; Population Health Conference - European Congress of Epidemiology 2026</p>'));
+});

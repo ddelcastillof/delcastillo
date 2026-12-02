@@ -162,9 +162,10 @@ export function harvard(e: Entry): string {
 
 export function renderEntry(e: Entry, s: Strings): string {
   const f = e.fields;
-  const venue = e.type === 'article'
-    ? (f.journaltitle ? `<em>${escapeHtml(f.journaltitle)}</em>` : '')
-    : escapeHtml(f.eventtitle ?? '');
+  const venueName = (e.type === 'article' ? f.journaltitle : f.eventtitle) ?? '';
+  const venue = venueName && e.type === 'article' ? `<em>${escapeHtml(venueName)}</em>` : escapeHtml(venueName);
+  // Event names often end with their year ("… Epidemiology 2026"); don't print it twice.
+  const year = venueName.endsWith(e.year) ? '' : e.year;
   const links = [
     f.doi ? `<a href="https://doi.org/${escapeHtml(f.doi)}">DOI</a>` : '',
     f.abstract ? `<details><summary>${escapeHtml(s.abstract)}</summary><p>${escapeHtml(f.abstract)}</p></details>` : '',
@@ -174,7 +175,7 @@ export function renderEntry(e: Entry, s: Strings): string {
   return `<li class="pub" id="ref-${escapeHtml(e.key)}" data-type="${category(e)}">
   <p class="pub-title">${escapeHtml(f.title)}</p>
   <p class="pub-authors">${displayAuthors(e)}</p>
-  <p class="pub-venue">${[venue, e.year].filter(Boolean).join(' · ')}</p>
+  <p class="pub-venue">${[venue, year].filter(Boolean).join(' · ')}</p>
   <div class="pub-links">
     ${links}
   </div>
