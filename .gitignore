@@ -8,3 +8,4 @@ docs/superpowers/
 .vscode/
 .claude/
 .superpowers/
+/.luarc.json
