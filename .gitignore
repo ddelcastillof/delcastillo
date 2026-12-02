@@ -9,3 +9,5 @@ docs/superpowers/
 .claude/
 .superpowers/
 /.luarc.json
+node_modules/
+_site/
