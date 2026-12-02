@@ -1,4 +1,6 @@
-// Reads the Paperpile BibTeX export (src/references.bib) into plain objects.
+// Reads the Paperpile BibTeX export (src/references.bib) and renders it as publication HTML.
+
+import type { Strings } from './strings.ts';
 
 export type Author = { last: string; first: string; corporate: boolean };
 export type Entry = {
@@ -110,3 +112,91 @@ export function parseBib(text: string): Entry[] {
 export const isFeatured = (e: Entry): boolean => e.selfIndex === 0 || e.selfIndex === 1;
 
 export const category = (e: Entry): 'article' | 'talk' => (e.type === 'article' ? 'article' : 'talk');
+
+// ── Rendering ──
+
+const ESCAPES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+export const escapeHtml = (s: string): string => s.replace(/[&<>"']/g, c => ESCAPES[c]);
+
+const initials = (first: string): string[] =>
+  first.split(/[\s.-]+/).filter(Boolean).map(part => part[0].toUpperCase());
+
+const shortName = (a: Author): string =>
+  a.corporate || !a.first ? a.last : `${a.last} ${initials(a.first).join('')}`;
+
+const harvardName = (a: Author): string =>
+  a.corporate || !a.first ? a.last : `${a.last}, ${initials(a.first).map(c => `${c}.`).join('')}`;
+
+/** Short author list: all names up to 5, else the first 3 plus Darwin, with "…" for gaps and "+N" hidden. */
+export function displayAuthors(e: Entry): string {
+  const parts: string[] = [];
+  let hidden = 0;
+  e.authors.forEach((a, i) => {
+    if (e.authors.length > 5 && i > 2 && i !== e.selfIndex) {
+      hidden++;
+      if (parts.at(-1) !== '…') parts.push('…');
+      return;
+    }
+    const name = escapeHtml(shortName(a));
+    parts.push(i === e.selfIndex ? `<strong>${name}</strong>` : name);
+  });
+  return parts.join(', ') + (hidden ? ` +${hidden}` : '');
+}
+
+/** Harvard (Cite Them Right) citation as plain text. */
+export function harvard(e: Entry): string {
+  const f = e.fields;
+  const names = e.authors.map(harvardName);
+  const authors = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names.join('');
+  const head = `${authors} (${e.year}) '${f.title}'`;
+  const doi = f.doi ? ` Available at: https://doi.org/${f.doi}.` : '';
+  if (e.type === 'article') {
+    const journal = f.journaltitle ? `, ${f.journaltitle}` : '';
+    const volume = f.volume ? `, ${f.volume}${f.issue ? `(${f.issue})` : ''}` : '';
+    const pages = f.pages ? `, ${f.pages.includes('–') ? 'pp.' : 'p.'} ${f.pages}` : '';
+    return `${head}${journal}${volume}${pages}.${doi}`;
+  }
+  const place = [f.eventtitle, f.venue].filter(Boolean).join(', ');
+  return `${head}.${place ? ` ${place}.` : ''}${doi}`;
+}
+
+export function renderEntry(e: Entry, s: Strings): string {
+  const f = e.fields;
+  const venue = e.type === 'article'
+    ? (f.journaltitle ? `<em>${escapeHtml(f.journaltitle)}</em>` : '')
+    : escapeHtml(f.eventtitle ?? '');
+  const links = [
+    f.doi ? `<a href="https://doi.org/${escapeHtml(f.doi)}">DOI</a>` : '',
+    f.abstract ? `<details><summary>${escapeHtml(s.abstract)}</summary><p>${escapeHtml(f.abstract)}</p></details>` : '',
+    `<details><summary>${escapeHtml(s.cite)}</summary><p class="cite-text">${escapeHtml(harvard(e))}</p>`
+      + `<button type="button" class="copy" data-copied="${escapeHtml(s.copied)}" hidden>${escapeHtml(s.copy)}</button></details>`,
+  ].filter(Boolean).join('\n    ');
+  return `<li class="pub" id="ref-${escapeHtml(e.key)}" data-type="${category(e)}">
+  <p class="pub-title">${escapeHtml(f.title)}</p>
+  <p class="pub-authors">${displayAuthors(e)}</p>
+  <p class="pub-venue">${[venue, e.year].filter(Boolean).join(' · ')}</p>
+  <div class="pub-links">
+    ${links}
+  </div>
+</li>`;
+}
+
+/** Newest date first (plain string order, so '2027-05-01' precedes '2027'); ties by key. */
+function byNewest(a: Entry, b: Entry): number {
+  if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+  return a.key < b.key ? -1 : a.key > b.key ? 1 : 0;
+}
+
+const pubList = (entries: Entry[], s: Strings): string =>
+  `<ol class="pub-list">\n${entries.map(e => renderEntry(e, s)).join('\n')}\n</ol>`;
+
+export const renderFeatured = (entries: Entry[], s: Strings): string =>
+  pubList(entries.filter(isFeatured).sort(byNewest), s);
+
+export function renderAll(entries: Entry[], s: Strings): string {
+  const sorted = [...entries].sort(byNewest);
+  const years = [...new Set(sorted.map(e => e.year))];
+  return years
+    .map(y => `<section class="year-group">\n<h2>${escapeHtml(y)}</h2>\n${pubList(sorted.filter(e => e.year === y), s)}\n</section>`)
+    .join('\n');
+}
