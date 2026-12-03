@@ -38,3 +38,22 @@ for (const button of document.querySelectorAll<HTMLButtonElement>('.copy')) {
 document.querySelector<HTMLAnchorElement>('.lang-switch')?.addEventListener('click', event => {
   (event.currentTarget as HTMLAnchorElement).hash = location.hash;
 });
+
+// Type filter on the publications pages: All · Articles · Abstracts & talks.
+const filter = document.querySelector<HTMLElement>('.pub-filter');
+if (filter) {
+  const buttons = filter.querySelectorAll<HTMLButtonElement>('button');
+  filter.hidden = false;
+  for (const button of buttons) {
+    button.addEventListener('click', () => {
+      for (const b of buttons) b.setAttribute('aria-pressed', String(b === button));
+      const type = button.dataset.filter;
+      for (const pub of document.querySelectorAll<HTMLElement>('.pub')) {
+        pub.hidden = type !== 'all' && pub.dataset.type !== type;
+      }
+      for (const group of document.querySelectorAll<HTMLElement>('.year-group')) {
+        group.hidden = !group.querySelector('.pub:not([hidden])');
+      }
+    });
+  }
+}
