@@ -1,27 +1,24 @@
 # Academic Website
 
-Personal academic website for Darwin Del Castillo. Bilingual static site (English at `/`, Spanish at `/es/`) built from per-language HTML fragments with Pandoc + GNU Make. Citations are sourced from a Paperpile `.bib` export.
+Personal academic website for Darwin Del Castillo, live at https://ddelcastillof.github.io/delcastillo/. It is a bilingual static site: English at `/`, Spanish at `/es/`. A small TypeScript build assembles plain HTML pages and renders the publication lists from a Paperpile `.bib` export.
 
 ## Tech Stack
 
-- **Build**: Pandoc + citeproc, assembled with a `Makefile`
-- **Bibliography**: BibTeX (`src/references.bib`) + CSL (`csl/harvard-cite-them-right-no-et-al.csl`)
-- **Bilingual routing**: URL-based (`/` for EN, `/es/` for ES) with `hreflang` alternates
-- **Styling**: Custom CSS, dark-mode toggle
-- **Deployment**: GitHub Pages, serving from `/docs`
+- **Build**: `scripts/build.ts`, which Node (24.2 or later) runs directly through its built-in TypeScript type stripping. No framework or bundler.
+- **Pages**: plain HTML in `src/pages/` (English) and `src/pages/es/` (Spanish). The head, nav and footer are shared partials in `src/partials/`.
+- **Publications**: `src/references.bib` is synced by Paperpile. `scripts/bib.ts` reads it, bolds the author's name, features first- and second-author papers on the homepage, and formats Harvard citations.
+- **Bilingual routing**: URL-based (`/` for EN, `/es/` for ES), with canonical and `hreflang` tags generated for every page.
+- **Styling**: `src/styles.css`. Light and dark themes follow the operating system, and a toggle overrides it.
+- **Interactivity**: `src/site.ts` adds the theme toggle, citation copying, a publication type filter, and a language switch that keeps your place. Every page works without it.
+- **Deployment**: GitHub Actions builds `_site/` on each push to `main` and publishes it to GitHub Pages. Built HTML is not committed.
 
 ## Development
 
 ```bash
-# Full build (EN + ES landing + standalone publications + styles + images)
-make
-
-# Clean and rebuild
-make clean && make
-
-# Preview locally
-cd docs && python3 -m http.server 8765
-# Open http://localhost:8765/ (EN) or http://localhost:8765/es/ (ES)
+npm install     # TypeScript compiler and Node type definitions (development only)
+npm test        # unit tests (node --test) and type check (tsc)
+npm run build   # writes the site to _site/
+npm run serve   # builds, then serves http://localhost:8765/ (EN) and /es/ (ES)
 ```
 
 ## License
