@@ -42,3 +42,8 @@ test('renderPage throws on an unknown marker', () => {
 test('missingCounterparts flags a one-language page', () => {
   assert.deepEqual(missingCounterparts(['index.html', 'es/index.html', 'portfolio.html']), ['portfolio.html']);
 });
+
+test('renderPage throws on a malformed marker or placeholder instead of shipping it', () => {
+  assert.throws(() => renderPage('<!--include:nav-->', pageInfo('index.html'), partials, entries), /include:nav/);
+  assert.throws(() => renderPage('<p>{{ root }}</p>', pageInfo('index.html'), partials, entries), /\{\{ root \}\}/);
+});

@@ -147,3 +147,9 @@ test('venue line skips the year when the venue name already ends with it', () =>
   const html = renderEntry(byKey('Del-Castillo2026-jq'), en);
   assert.ok(html.includes('<p class="pub-venue">70th Society for Social Medicine &amp; Population Health Conference - European Congress of Epidemiology 2026</p>'));
 });
+
+test('fields the site never shows cannot block the build, and DOIs stay verbatim', () => {
+  const [e] = parseBib('@ARTICLE{K3, title = {T}, author = {Del Castillo, Darwin}, date = {2027}, keywords = {to\\_read}, doi = {10.1000/ab--c\\_d}}');
+  assert.equal(e.fields.keywords, undefined);
+  assert.equal(e.fields.doi, '10.1000/ab--c_d');
+});

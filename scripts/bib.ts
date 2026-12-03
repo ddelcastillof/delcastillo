@@ -6,7 +6,7 @@ export type Author = { last: string; first: string; corporate: boolean };
 export type Entry = {
   key: string;
   type: string;                   // lower-case entry type: 'article', 'misc', …
-  fields: Record<string, string>; // cleaned values, lower-case names, 'author' excluded
+  fields: Record<string, string>; // the SHOWN fields, cleaned, plus doi verbatim
   authors: Author[];
   date: string;                   // fields.date as written: '2026-09-18' or '2027'
   year: string;                   // date.slice(0, 4)
@@ -14,6 +14,9 @@ export type Entry = {
 };
 
 const REQUIRED = ['title', 'author', 'date'];
+// Only fields the site shows are cleaned (and so validated). The rest (keywords,
+// urldate, …) are dropped, so an odd Paperpile label can never block a deploy.
+const SHOWN = ['title', 'journaltitle', 'eventtitle', 'venue', 'volume', 'issue', 'pages', 'date', 'abstract'];
 
 /** Plain text from a raw BibTeX value. Throws on LaTeX it does not translate. */
 export function cleanValue(raw: string, key: string, field: string): string {
@@ -100,7 +103,9 @@ export function parseBib(text: string): Entry[] {
 
     for (const f of REQUIRED) if (!raw[f]) throw new Error(`${key}: missing ${f}`);
     const fields: Record<string, string> = {};
-    for (const [f, value] of Object.entries(raw)) if (f !== 'author') fields[f] = cleanValue(value, key, f);
+    for (const f of SHOWN) if (raw[f] !== undefined) fields[f] = cleanValue(raw[f], key, f);
+    // A DOI is an identifier: no dash or brace rewriting, only BibTeX escapes like \_ undone.
+    if (raw.doi) fields.doi = raw.doi.trim().replace(/\\([^a-zA-Z0-9])/g, '$1');
     const authors = parseAuthors(raw.author, key);
     const selfIndex = authors.findIndex(isSelf);
     if (selfIndex === -1) console.warn(`${key}: Darwin not found in authors`);

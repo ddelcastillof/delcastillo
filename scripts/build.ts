@@ -51,12 +51,17 @@ export function fill(template: string, vars: Record<string, string>): string {
 
 export function renderPage(html: string, info: PageInfo, partials: Partials, entries: Entry[]): string {
   const vars = { ...strings[info.lang], ...info };
-  return html.replace(/<!-- (include|publications):([\w-]+) -->/g, (marker, kind: string, name: string) => {
+  const out = html.replace(/<!-- (include|publications):([\w-]+) -->/g, (marker, kind: string, name: string) => {
     if (kind === 'include' && Object.hasOwn(partials, name)) return fill(partials[name as keyof Partials], vars);
     if (kind === 'publications' && name === 'featured') return renderFeatured(entries, strings[info.lang]);
     if (kind === 'publications' && name === 'all') return renderAll(entries, strings[info.lang]);
     throw new Error(`Unknown marker ${marker} in ${info.path}`);
   });
+  // A mistyped marker (<!--include:nav-->) or a placeholder in a page ({{ root }}) would
+  // otherwise ship as-is: a page without CSS or nav, and no error.
+  const leftover = out.match(/\{\{.*?\}\}|<!--\s*(?:include|publications)\b.*?-->/s);
+  if (leftover) throw new Error(`Unexpanded ${leftover[0]} in ${info.path}; check its spelling and spacing`);
+  return out;
 }
 
 /** Pages whose other-language twin is missing (the language link would be dead). */
@@ -71,11 +76,15 @@ if (import.meta.main) {
   const missing = missingCounterparts(pages);
   if (missing.length) throw new Error(`No other-language version of: ${missing.join(', ')}`);
 
+  // Render everything before touching _site/, so any error leaves the last good build in place.
+  const rendered = pages.map(page =>
+    [page, renderPage(readFileSync(`src/pages/${page}`, 'utf8'), pageInfo(page), partials, entries)] as const);
+
   rmSync('_site', { recursive: true, force: true });
-  for (const page of pages) {
+  for (const [page, html] of rendered) {
     const out = `_site/${page}`;
     mkdirSync(dirname(out), { recursive: true });
-    writeFileSync(out, renderPage(readFileSync(`src/pages/${page}`, 'utf8'), pageInfo(page), partials, entries));
+    writeFileSync(out, html);
   }
   cpSync('src/styles.css', '_site/styles.css');
   cpSync('src/images', '_site/images', { recursive: true });
